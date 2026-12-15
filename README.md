@@ -15,3 +15,5 @@ same seeded tasks; `?reset=1` restores them.
 ```bash
 npm install && npm run dev
 ```
+
+This copy lives on GitHub and is deployed by Vercel, for trying TestNinja on GitHub pull requests.
