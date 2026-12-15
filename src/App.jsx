@@ -53,7 +53,7 @@ function Tasks({ user, onSignOut }) {
   const term = query.trim();
   const visible = useMemo(() => tasks
     .filter((t) => showArchived || !t.archived)
-    .filter((t) => !term || t.title.includes(term)), [tasks, term, showArchived]);
+    .filter((t) => !term || t.title.toLowerCase().includes(term.toLowerCase())), [tasks, term, showArchived]);
   const open = tasks.filter((t) => !t.done && !t.archived).length;
 
   return (
