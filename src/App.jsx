@@ -49,10 +49,11 @@ function Tasks({ user, onSignOut }) {
   const toggle = (id) => setTasks((t) => t.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
   const archiveCompleted = () => setTasks((t) => t.map((x) => (x.done ? { ...x, archived: true } : x)));
 
-  // Seeded bug for the demo: search should ignore case, but it compares as typed.
+  // Search by title. Seeded bug for the demo: it compares as typed, so case matters.
+  const term = query.trim();
   const visible = useMemo(() => tasks
     .filter((t) => showArchived || !t.archived)
-    .filter((t) => !query || t.title.includes(query)), [tasks, query, showArchived]);
+    .filter((t) => !term || t.title.toLowerCase().includes(term.toLowerCase())), [tasks, term, showArchived]);
   const open = tasks.filter((t) => !t.done && !t.archived).length;
 
   return (
@@ -70,7 +71,7 @@ function Tasks({ user, onSignOut }) {
           <button type="submit">Add task</button>
         </form>
         <div className="toolbar">
-          <input type="search" aria-label="Search tasks" placeholder="Search tasks" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" aria-label="Search tasks" placeholder="Search tasks by title" value={query} onChange={(e) => setQuery(e.target.value)} />
           <span className="count" data-testid="open-count">{open} open</span>
           {isOn('bulk-archive') && <button className="ghost" onClick={archiveCompleted}>Archive completed</button>}
           <label className="check"><input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Show archived</label>
@@ -83,7 +84,7 @@ function Tasks({ user, onSignOut }) {
               {t.archived && <span className="tag">archived</span>}
             </li>
           ))}
-          {visible.length === 0 && <li className="empty">No tasks match.</li>}
+          {visible.length === 0 && <li className="empty">{term ? `No tasks match "${term}".` : 'No tasks yet.'}</li>}
         </ul>
       </section>
     </main>
