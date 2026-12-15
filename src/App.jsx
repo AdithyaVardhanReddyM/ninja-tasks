@@ -51,6 +51,7 @@ function Tasks({ user, onSignOut }) {
   const archiveCompleted = () => setTasks((t) => t.map((x) => (x.done ? { ...x, archived: true } : x)));
 
   // Search by title (see search.js).
+  const term = query.trim();
   const visible = useMemo(() => tasks
     .filter((t) => showArchived || !t.archived)
     .filter((t) => matchesTitle(t, query)), [tasks, query, showArchived]);
