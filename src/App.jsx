@@ -4,6 +4,7 @@ import { Link, usePath } from './router.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { isOn } from './flags.js';
 import { currentUser, loadTasks, saveTasks, signIn, signOut } from './store.js';
+import { matchesTitle } from './search.js';
 
 const PRIORITIES = ['high', 'medium', 'low'];
 
@@ -71,11 +72,11 @@ function Tasks({ user, onSignOut }) {
   const toggle = (id) => setTasks((t) => t.map((x) => (x.id === id ? { ...x, done: !x.done } : x)));
   const archiveCompleted = () => setTasks((t) => t.map((x) => (x.done ? { ...x, archived: true } : x)));
 
-  // Search by title. Seeded bug for the demo: it compares as typed, so case matters.
+  // Search by title (see search.js).
   const term = query.trim();
   const visible = useMemo(() => tasks
     .filter((t) => showArchived || !t.archived)
-    .filter((t) => !term || t.title.toLowerCase().includes(term.toLowerCase())), [tasks, term, showArchived]);
+    .filter((t) => matchesTitle(t, query)), [tasks, query, showArchived]);
   const open = tasks.filter((t) => !t.done && !t.archived).length;
 
   return (
