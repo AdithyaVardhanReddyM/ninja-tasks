@@ -10,8 +10,11 @@ const SEED = [
   { id: 4, title: 'Fix flaky Login test', priority: 'high', done: true, archived: false },
 ];
 
+// ?reset=1 restores the seeded tasks once per page load, not on every screen the app opens.
+let resetDone = false;
 export function loadTasks() {
-  if (new URLSearchParams(window.location.search).get('reset')) localStorage.removeItem(KEY);
+  if (!resetDone && new URLSearchParams(window.location.search).get('reset')) localStorage.removeItem(KEY);
+  resetDone = true;
   try { return JSON.parse(localStorage.getItem(KEY)) || SEED; } catch { return SEED; }
 }
 export const saveTasks = (tasks) => localStorage.setItem(KEY, JSON.stringify(tasks));
@@ -25,3 +28,16 @@ export function signIn(email, password) {
   return null;
 }
 export const signOut = () => localStorage.removeItem(SESSION);
+
+// Settings > Notifications, Appearance and Language.
+const PREFS = 'ninja-tasks:prefs';
+const DEFAULT_PREFS = { notifications: true, appearance: 'light', language: 'en' };
+export function loadPrefs() {
+  try { return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS)) }; } catch { return DEFAULT_PREFS; }
+}
+export const applyPrefs = (prefs) => { document.documentElement.dataset.theme = prefs.appearance; };
+export function savePrefs(prefs) {
+  localStorage.setItem(PREFS, JSON.stringify(prefs));
+  applyPrefs(prefs);
+  return prefs;
+}

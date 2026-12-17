@@ -1,12 +1,34 @@
+import Header from './Header.jsx';
+import { Archive, Billing, NotFound, Settings, TaskDetail } from './pages.jsx';
+import { Link, usePath } from './router.jsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { isOn } from './flags.js';
 import { currentUser, loadTasks, saveTasks, signIn, signOut } from './store.js';
 
 const PRIORITIES = ['high', 'medium', 'low'];
 
+const TITLES = { '/archive': 'Archive', '/settings': 'Settings', '/settings/billing': 'Billing' };
+
 export default function App() {
   const [user, setUser] = useState(currentUser());
-  return user ? <Tasks user={user} onSignOut={() => { signOut(); setUser(null); }} /> : <Login onIn={setUser} />;
+  const path = usePath();
+  useEffect(() => {
+    const name = path.startsWith('/tasks/') ? 'Task' : TITLES[path];
+    document.title = name ? `${name} · Ninja Tasks` : 'Ninja Tasks';
+  }, [path]);
+  if (!user) return <Login onIn={setUser} />;
+  const shell = { user, onSignOut: () => { signOut(); setUser(null); } };
+  return <React.Fragment key={path}>{screen(path, shell)}</React.Fragment>;
+}
+
+function screen(path, shell) {
+  const task = path.match(/^\/tasks\/([^/]+)$/);
+  if (path === '/') return <Tasks {...shell} />;
+  if (task) return <TaskDetail {...shell} id={task[1]} />;
+  if (path === '/archive') return <Archive {...shell} />;
+  if (path === '/settings') return <Settings {...shell} />;
+  if (path === '/settings/billing') return <Billing {...shell} />;
+  return <NotFound {...shell} />;
 }
 
 function Login({ onIn }) {
@@ -58,10 +80,7 @@ function Tasks({ user, onSignOut }) {
 
   return (
     <main className="app">
-      <header>
-        <div className="brand"><span className="logo">◆</span> Ninja Tasks</div>
-        <div className="who">{user.name} <button className="ghost" onClick={onSignOut}>Sign out</button></div>
-      </header>
+      <Header user={user} onSignOut={onSignOut} />
       <section className="panel">
         <form className="add" onSubmit={add} aria-label="Add a task">
           <input aria-label="Task title" placeholder="What needs doing?" value={title} onChange={(e) => setTitle(e.target.value)} />
@@ -82,6 +101,7 @@ function Tasks({ user, onSignOut }) {
               <label><input type="checkbox" checked={t.done} onChange={() => toggle(t.id)} aria-label={`Complete ${t.title}`} /> <span className="title">{t.title}</span></label>
               <span className={`prio ${t.priority}`}>{t.priority}</span>
               {t.archived && <span className="tag">archived</span>}
+              <Link className="open" to={`/tasks/${t.id}`} aria-label={`Open ${t.title}`}>Open</Link>
             </li>
           ))}
           {visible.length === 0 && <li className="empty">{term ? `No tasks match "${term}".` : 'No tasks yet.'}</li>}
