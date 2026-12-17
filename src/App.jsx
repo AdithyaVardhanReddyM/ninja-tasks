@@ -71,11 +71,18 @@ function Tasks({ user, onSignOut }) {
           <button type="submit">Add task</button>
         </form>
         <div className="toolbar">
-          <input type="search" aria-label="Search tasks" placeholder="Search tasks by title" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <div className="search">
+            <input type="search" aria-label="Search tasks" placeholder="Search tasks by title" value={query}
+              onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => { if (e.key === 'Escape') setQuery(''); }} />
+            <button type="button" className="clear" onClick={() => setQuery('')}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            </button>
+          </div>
           <span className="count" data-testid="open-count">{open} open</span>
           {isOn('bulk-archive') && <button className="ghost" onClick={archiveCompleted}>Archive completed</button>}
           <label className="check"><input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> Show archived</label>
         </div>
+        <p className="hint">Press Esc to clear the search.</p>
         <ul className="tasks" aria-label="Tasks">
           {visible.map((t) => (
             <li key={t.id} className={`${t.done ? 'done' : ''} ${t.archived ? 'archived' : ''}`}>
